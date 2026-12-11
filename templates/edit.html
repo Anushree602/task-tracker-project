@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Edit Task · DevOps Task Tracker</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand-mark">∞</div>
+    <div><h1>DevOps Task Tracker</h1><p>Edit your task</p></div>
+  </header>
+  <main class="container narrow">
+    <section class="panel">
+      <h2>Edit Task</h2>
+      <form class="edit-form" method="post">
+        <label>Task title</label>
+        <input name="task_name" maxlength="255" value="{{ task.task_name }}" required>
+        <label>Description</label>
+        <textarea name="description">{{ task.description or '' }}</textarea>
+        <label>Status</label>
+        <select name="status">
+          <option value="Pending" {% if task.status == 'Pending' %}selected{% endif %}>Pending</option>
+          <option value="Completed" {% if task.status == 'Completed' %}selected{% endif %}>Completed</option>
+        </select>
+        <div class="form-actions">
+          <button class="primary" type="submit">Save Changes</button>
+          <a class="edit-button" href="{{ url_for('index') }}">Cancel</a>
+        </div>
+      </form>
+    </section>
+  </main>
+</body>
+</html>

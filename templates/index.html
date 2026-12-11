@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>DevOps Task Tracker</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand-mark">∞</div>
+    <div>
+      <h1>DevOps Task Tracker</h1>
+      <p>Plan · Track · Complete</p>
+    </div>
+    <span class="docker-note">Containerized with Docker</span>
+  </header>
+
+  <main class="container">
+    <section class="panel">
+      <h2>＋ Add New Task</h2>
+      <form class="add-form" action="{{ url_for('add_task') }}" method="post">
+        <input name="task_name" maxlength="255" placeholder="Enter task title..." required>
+        <textarea name="description" placeholder="Enter description (optional)..."></textarea>
+        <button class="primary" type="submit">＋ Add Task</button>
+      </form>
+    </section>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        {% for category, message in messages %}
+          <div class="notice {{ category }}">{{ message }}</div>
+        {% endfor %}
+      {% endif %}
+    {% endwith %}
+
+    {% if db_error %}
+      <div class="notice error">Could not connect to MySQL: {{ db_error }}</div>
+    {% endif %}
+
+    <section class="panel">
+      <div class="list-heading">
+        <h2>☷ Your Tasks ({{ tasks|length }})</h2>
+        <span class="hint">Select the circle to change task status</span>
+      </div>
+
+      {% if tasks %}
+        <div class="task-list">
+          {% for task in tasks %}
+            <article class="task-row {% if task.status == 'Completed' %}is-complete{% endif %}">
+              <form action="{{ url_for('toggle_task', task_id=task.id) }}" method="post">
+                <button class="check-button" type="submit" aria-label="Toggle task status">
+                  {% if task.status == 'Completed' %}✓{% else %}○{% endif %}
+                </button>
+              </form>
+
+              <div class="task-details">
+                <strong>{{ task.task_name }}</strong>
+                <p>{{ task.description or 'No description provided' }}</p>
+              </div>
+
+              <span class="status {{ task.status|lower }}">{{ task.status }}</span>
+              <time>{{ task.created_at.strftime('%d %b %Y') if task.created_at else '' }}</time>
+
+              <div class="actions">
+                <a class="edit-button" href="{{ url_for('edit_task', task_id=task.id) }}">Edit</a>
+                <form action="{{ url_for('delete_task', task_id=task.id) }}" method="post"
+                      onsubmit="return confirm('Delete this task?');">
+                  <button class="delete-button" type="submit">Delete</button>
+                </form>
+              </div>
+            </article>
+          {% endfor %}
+        </div>
+      {% else %}
+        <div class="empty-state">No tasks yet. Add your first DevOps task above.</div>
+      {% endif %}
+    </section>
+
+    <footer>Quick info: This Flask application runs in a Docker container and stores task data in MySQL.</footer>
+  </main>
+</body>
+</html>
